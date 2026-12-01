@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Font variables (--font-cormorant-garamond, --font-manrope) come from the @fonts Blade directive. */
+@theme {
+    --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    --font-serif: var(--font-cormorant-garamond), Georgia, 'Times New Roman', serif;
+
+    --color-night-950: #070a09;
+    --color-night-900: #0b100e;
+    --color-night-800: #121a17;
+    --color-night-700: #1c2622;
+    --color-bone: #ece7de;
+    --color-mist: #9aa8a1;
+    --color-petal-300: #f7b8cb;
+    --color-petal-400: #f28fad;
+    --color-petal-500: #e5658e;
+    --color-moss-300: #a8e6cf;
+    --color-moss-400: #7fd1b9;
+}
+
+@layer base {
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+
+    /* Keep section headings visible below the fixed header when jumping to #anchors. */
+    section[id] {
+        scroll-margin-top: 4rem;
+    }
+}
+
+@layer components {
+    /* ---- Public site ---- */
+
+    .btn-bloom {
+        @apply inline-flex items-center gap-2 rounded-full bg-petal-400 px-6 py-3 text-sm font-bold text-night-950 shadow-[0_0_40px_-8px] shadow-petal-400/60 transition hover:bg-petal-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-petal-300;
+    }
+
+    .btn-ghost {
+        @apply inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-bone ring-1 ring-bone/30 backdrop-blur-sm transition ring-inset hover:bg-bone/10 hover:ring-bone/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone;
+    }
+
+    .section-heading {
+        @apply font-serif text-5xl leading-none font-semibold tracking-tight text-balance md:text-6xl;
+    }
+
+    .bloom-glow {
+        background:
+            radial-gradient(40% 50% at 18% 35%, rgb(229 101 142 / 0.35), transparent 70%),
+            radial-gradient(35% 45% at 85% 75%, rgb(127 209 185 / 0.22), transparent 70%);
+        filter: blur(30px);
+    }
+
+    /* ---- Admin panel ---- */
+
+    .card {
+        @apply rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-200;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-40;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-zinc-900 shadow-sm ring-1 ring-zinc-300 transition ring-inset hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900;
+    }
+
+    .btn-icon {
+        @apply inline-flex size-8 items-center justify-center rounded-md text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:pointer-events-none disabled:opacity-25;
+    }
+
+    .link-danger {
+        @apply text-sm font-medium text-red-600 hover:text-red-800;
+    }
+
+    .input {
+        @apply block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-zinc-900 shadow-xs ring-1 ring-zinc-300 ring-inset placeholder:text-zinc-400 focus:ring-2 focus:ring-zinc-900 focus:outline-none;
+    }
+
+    .input-error {
+        @apply ring-red-500;
+    }
+
+    .field-label {
+        @apply text-xs font-semibold tracking-wide text-zinc-500 uppercase;
+    }
+}
