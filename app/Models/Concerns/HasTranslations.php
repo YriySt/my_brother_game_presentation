@@ -21,9 +21,14 @@ trait HasTranslations
             return '';
         }
 
-        $locale ??= app()->getLocale();
+        $value = $values[$locale ?? app()->getLocale()] ?? null;
 
-        return $values[$locale] ?? $values[Locales::fallback()] ?? '';
+        // Blank counts as missing, so a cleared field never shows up empty.
+        if (blank($value)) {
+            $value = $values[Locales::fallback()] ?? '';
+        }
+
+        return (string) $value;
     }
 
     /**

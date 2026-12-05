@@ -20,18 +20,51 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Platforms
+    |--------------------------------------------------------------------------
+    |
+    | Ticked in the admin panel (Game info) and shown under the title.
+    |
+    */
+
+    'platforms' => [
+        'windows' => 'Windows',
+        'macos' => 'macOS',
+        'linux' => 'Linux',
+        'steam_deck' => 'Steam Deck',
+        'playstation' => 'PlayStation',
+        'xbox' => 'Xbox',
+        'switch' => 'Nintendo Switch',
+        'ios' => 'iOS',
+        'android' => 'Android',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | External links
     |--------------------------------------------------------------------------
     |
-    | Public URLs shown on the landing page. Links that are left empty are
-    | hidden. These are not secrets, but they live in .env so every
-    | deployment can point to its own store pages.
+    | Filled in the admin panel (Links). Empty links are hidden on the site.
+    | The first filled store is the main "Wishlist" button.
     |
     */
 
     'links' => [
-        'store' => env('GAME_STORE_URL'),
-        'discord' => env('GAME_DISCORD_URL'),
+        'stores' => [
+            'steam' => 'Steam',
+            'epic' => 'Epic Games Store',
+            'gog' => 'GOG',
+            'itch' => 'itch.io',
+        ],
+        'community' => [
+            'discord' => 'Discord',
+            'youtube' => 'YouTube',
+            'telegram' => 'Telegram',
+            'x' => 'X (Twitter)',
+            'vk' => 'VK',
+            'tiktok' => 'TikTok',
+            'reddit' => 'Reddit',
+        ],
     ],
 
     /*
@@ -47,6 +80,18 @@ return [
         'max_files_per_upload' => 10,
         'min_width' => 640,
         'min_height' => 360,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | News
+    |--------------------------------------------------------------------------
+    */
+
+    'news' => [
+        'per_page' => 9,
+        'on_landing' => 3,
+        'covers_directory' => 'news',
     ],
 
 ];

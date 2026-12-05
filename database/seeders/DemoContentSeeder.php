@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Game;
+use App\Models\Post;
 use App\Models\Screenshot;
 use GdImage;
 use Illuminate\Database\Seeder;
@@ -11,7 +12,7 @@ use Illuminate\Database\Seeder;
  * Placeholder content so a fresh clone shows a complete page.
  * Everything here is meant to be replaced from the admin panel.
  *
- * Safe to run again: features and screenshots are only added when there are none.
+ * Safe to run again: lists (features, screenshots, FAQ, news) are only filled when empty.
  */
 class DemoContentSeeder extends Seeder
 {
@@ -52,6 +53,25 @@ class DemoContentSeeder extends Seeder
                 'en' => "This is demo text. Replace it in the admin panel with a few paragraphs about your game: the world, the hero, and what the player does.\n\nKeep it short and vivid. Visitors decide in seconds whether they want to keep scrolling, so start with the most interesting part.",
                 'ru' => "Это демо-текст. Замените его в админ-панели на пару абзацев о вашей игре: мир, герой и то, чем занимается игрок.\n\nПишите коротко и ярко. Посетитель за несколько секунд решает, листать ли дальше, поэтому начните с самого интересного.",
             ],
+            'genre' => ['en' => 'Atmospheric adventure', 'ru' => 'Атмосферное приключение'],
+            'release_info' => ['en' => 'Coming 2027', 'ru' => 'Выход в 2027 году'],
+            'platforms' => ['windows', 'macos', 'linux', 'steam_deck'],
+            'requirements_minimum' => [
+                'en' => "OS: Windows 10 64-bit\nProcessor: Intel Core i5-4460 / AMD FX-6300\nMemory: 8 GB RAM\nGraphics: GTX 960 / Radeon R9 280\nStorage: 10 GB available space",
+                'ru' => "ОС: Windows 10 64-бит\nПроцессор: Intel Core i5-4460 / AMD FX-6300\nОперативная память: 8 ГБ\nВидеокарта: GTX 960 / Radeon R9 280\nМесто на диске: 10 ГБ",
+            ],
+            'requirements_recommended' => [
+                'en' => "OS: Windows 11 64-bit\nProcessor: Intel Core i7-8700 / Ryzen 5 3600\nMemory: 16 GB RAM\nGraphics: GTX 1660 / Radeon RX 5600 XT\nStorage: 10 GB SSD",
+                'ru' => "ОС: Windows 11 64-бит\nПроцессор: Intel Core i7-8700 / Ryzen 5 3600\nОперативная память: 16 ГБ\nВидеокарта: GTX 1660 / Radeon RX 5600 XT\nМесто на диске: 10 ГБ (SSD)",
+            ],
+            // Demo links point to the services' home pages: replace them in the admin panel (Links).
+            'links' => [
+                'steam' => 'https://store.steampowered.com/',
+                'discord' => 'https://discord.com/',
+                'youtube' => 'https://www.youtube.com/',
+                'telegram' => 'https://telegram.org/',
+                'press_email' => 'press@example.com',
+            ],
         ]);
 
         if ($game->features()->doesntExist()) {
@@ -63,6 +83,91 @@ class DemoContentSeeder extends Seeder
         if ($game->screenshots()->doesntExist()) {
             $this->seedScreenshots($game);
         }
+
+        if ($game->faqs()->doesntExist()) {
+            foreach ($this->faqs() as $faq) {
+                $game->faqs()->create($faq);
+            }
+        }
+
+        if (Post::query()->doesntExist()) {
+            $this->seedPosts();
+        }
+    }
+
+    /** @return list<array{question: array<string, string>, answer: array<string, string>}> */
+    private function faqs(): array
+    {
+        return [
+            [
+                'question' => ['en' => 'When is the release?', 'ru' => 'Когда выход?'],
+                'answer' => ['en' => 'We are aiming for 2027. Add the game to your wishlist to get a notification on launch day.', 'ru' => 'Мы планируем выпустить игру в 2027 году. Добавьте её в список желаемого, чтобы получить уведомление в день выхода.'],
+            ],
+            [
+                'question' => ['en' => 'Which platforms are supported?', 'ru' => 'На каких платформах выйдет игра?'],
+                'answer' => ['en' => 'PC first: Windows, macOS and Linux, with Steam Deck support. Consoles may follow later.', 'ru' => 'Сначала на ПК: Windows, macOS и Linux, с поддержкой Steam Deck. Консоли, возможно, позже.'],
+            ],
+            [
+                'question' => ['en' => 'Will there be a demo?', 'ru' => 'Будет ли демоверсия?'],
+                'answer' => ['en' => 'Yes. A free demo is planned before release. Follow the news to be the first to play it.', 'ru' => 'Да, перед релизом планируется бесплатная демоверсия. Следите за новостями, чтобы сыграть первыми.'],
+            ],
+            [
+                'question' => ['en' => 'Which languages will the game have?', 'ru' => 'Какие языки будут в игре?'],
+                'answer' => ['en' => 'English and Russian at launch, with more languages after release.', 'ru' => 'На старте — английский и русский, другие языки появятся после релиза.'],
+            ],
+        ];
+    }
+
+    private function seedPosts(): void
+    {
+        $posts = [
+            [
+                'slug' => 'first-look',
+                'days_ago' => 2,
+                'title' => ['en' => 'First look at the world', 'ru' => 'Первый взгляд на мир'],
+                'excerpt' => ['en' => 'A short tour of the valley where everything begins.', 'ru' => 'Небольшая прогулка по долине, с которой всё начинается.'],
+            ],
+            [
+                'slug' => 'soundtrack-preview',
+                'days_ago' => 16,
+                'title' => ['en' => 'How the music reacts to the player', 'ru' => 'Как музыка откликается на игрока'],
+                'excerpt' => ['en' => 'Our composer explains the layered soundtrack.', 'ru' => 'Композитор рассказывает о многослойном саундтреке.'],
+            ],
+            [
+                'slug' => 'devlog-1',
+                'days_ago' => 40,
+                'title' => ['en' => 'Devlog #1: from a single seed', 'ru' => 'Девлог №1: из одного семени'],
+                'excerpt' => ['en' => 'Why we started this project and what comes next.', 'ru' => 'Почему мы взялись за этот проект и что будет дальше.'],
+            ],
+        ];
+
+        foreach ($posts as $index => $post) {
+            $cover = [];
+
+            if (extension_loaded('gd')) {
+                $path = config('site.news.covers_directory')."/demo-{$post['slug']}.jpg";
+                Post::disk()->put($path, $this->paint(self::PALETTES[($index * 2 + 1) % count(self::PALETTES)], seed: 100 + $index));
+                $cover = ['cover_path' => $path, 'cover_width' => self::WIDTH, 'cover_height' => self::HEIGHT];
+            }
+
+            Post::create([
+                'slug' => $post['slug'],
+                'title' => $post['title'],
+                'excerpt' => $post['excerpt'],
+                'body' => $this->postBody(),
+                'published_at' => now()->subDays($post['days_ago'])->setTime(12, 0),
+                ...$cover,
+            ]);
+        }
+    }
+
+    /** @return array<string, string> */
+    private function postBody(): array
+    {
+        return [
+            'en' => "This is a demo post. Write news and devlogs in the admin panel (News). The text supports **Markdown**:\n\n## A heading\n\nParagraphs are separated by an empty line. You can add [links](https://example.com), lists and quotes.\n\n- What changed\n- What is next\n- How to help\n\n> Short quotes stand out on the page.\n\nThe first paragraph or the short description becomes the preview on cards and in social networks.",
+            'ru' => "Это демо-новость. Новости и девлоги пишутся в админ-панели (раздел News). Текст поддерживает **Markdown**:\n\n## Подзаголовок\n\nАбзацы разделяются пустой строкой. Можно добавлять [ссылки](https://example.com), списки и цитаты.\n\n- Что изменилось\n- Что дальше\n- Как помочь\n\n> Короткие цитаты выделяются на странице.\n\nПервый абзац или краткое описание становится превью на карточках и в соцсетях.",
+        ];
     }
 
     /** @return list<array{title: array<string, string>, body: array<string, string>}> */

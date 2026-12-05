@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "yriyst/my_brother_game_presentation",
+    "name": "yriyst/the_bloom_game_presentation",
     "type": "project",
-    "description": "Web presentation for an indie post-apocalyptic game: bilingual landing page with a small admin panel.",
+    "description": "Presentation site for the indie game The Bloom: bilingual landing page, news and FAQ with an admin panel.",
     "keywords": ["laravel", "landing-page", "game", "i18n"],
     "license": "MIT",
     "require": {

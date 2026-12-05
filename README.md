@@ -1,7 +1,7 @@
-# my_brother_game_presentation
+# The Bloom — game presentation site
 
-Web presentation for an indie game with a post-apocalyptic setting: a bilingual (English/Russian)
-landing page with a small admin panel for editing texts, features, screenshots and the trailer.
+Web presentation for an indie game: a bilingual (English/Russian) site with news, FAQ and system requirements,
+and an admin panel for editing all of it.
 Built with Laravel 13.
 
 ![Landing page](docs/landing.jpg)
@@ -10,21 +10,30 @@ Built with Laravel 13.
 
 **Public site**
 - `/` sends visitors to `/en` or `/ru` based on the browser's language; each language has its own URL with `hreflang` links for search engines.
-- Hero, about, numbered feature cards, trailer and a screenshot gallery with a keyboard-friendly lightbox (native `<dialog>`).
+- Landing page: hero (genre, release, platforms, "Wishlist" button), about, numbered feature cards, trailer,
+  screenshot gallery with a keyboard-friendly lightbox (native `<dialog>`), latest news, system requirements,
+  FAQ (native `<details>`), store and community links.
+- News / devlog: `/{locale}/news` (paginated) and `/{locale}/news/{slug}`, with Markdown text, covers, drafts and scheduled posts.
+- Header with a mobile menu, footer with navigation, community links and the press email.
 - Sections without content are hidden, together with their menu links.
 - Missing translations fall back to English, so a half-translated site never shows empty blocks.
 - The YouTube player loads only after the visitor presses play (`youtube-nocookie.com`), which keeps the page light.
-- Open Graph tags: the first screenshot becomes the preview image in Discord, Telegram, X, etc.
+- Open Graph tags: the first screenshot (or a post's cover) becomes the preview image in Discord, Telegram, X, etc.
+- The language switcher keeps you on the same page: `/en/news/first-look` ↔ `/ru/news/first-look`.
 - Fonts are downloaded at build time and served from the site itself, with no third-party font CDN.
 
 **Admin panel** (`/admin`)
 
 ![Admin panel](docs/admin.jpg)
 
-- Texts in both languages side by side (title, tagline, description).
-- Features: add, edit, delete, reorder.
-- Screenshots: multi-file upload, alt text per language, reorder, delete (the file is removed together with the record).
-- Trailer: paste any YouTube link (`watch`, `youtu.be`, `shorts`, `embed`…); only the video id is stored.
+- **Texts:** title, tagline and description in both languages side by side; features: add, edit, delete, reorder.
+- **Game info:** genre, release ("Coming 2027"), platforms, minimum and recommended system requirements.
+- **Gallery & trailer:** multi-file screenshot upload, alt text per language, reorder, delete (the file is removed together with the record);
+  paste any YouTube link (`watch`, `youtu.be`, `shorts`, `embed`…), only the video id is stored.
+- **News:** write posts in Markdown, short description, cover image, custom address; draft / publish now / schedule for a date.
+- **FAQ:** questions and answers, reorder.
+- **Links:** Steam, Epic, GOG, itch.io, Discord, YouTube, Telegram, X, VK, TikTok, Reddit and the press email.
+  The first filled store becomes the main "Wishlist" button.
 
 ## Engineering notes
 
@@ -39,30 +48,62 @@ Built with Laravel 13.
 - **Login protection:** a per-account lockout after 5 failed attempts (with a clear message) plus a per-IP rate limit, session regeneration on sign-in and invalidation on sign-out.
 - **Uploads:** real content-type checks, JPG/PNG/WebP only (SVG is rejected because it can carry scripts),
   size and dimension limits, random file names. Image dimensions are stored so the page reserves space and does not jump while loading.
-- **Output** is always escaped; the description is plain text split into paragraphs, never raw HTML.
+- **Output** is always escaped; the description and FAQ answers are plain text split into paragraphs.
+  News is Markdown with raw HTML escaped and `javascript:` links dropped. Links accept only `http(s)` addresses.
 - Security headers (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) on every web response.
 - `Model::shouldBeStrict()` in development catches N+1 queries and attribute typos early.
 - The demo seeder paints its own placeholder screenshots with GD, so the repository ships no third-party images.
 
 ## Tech stack
 
-PHP 8.3+ · Laravel 13 · Blade · Tailwind CSS 4 · Vite · vanilla JS · SQLite locally, MySQL in production · PHPUnit
+PHP 8.3+ · Laravel 13 · Blade · Tailwind CSS 4 · Vite · vanilla JS · SQLite locally, MySQL in production · PHPUnit · Docker for local development
 
-## Getting started
+## Getting started with Docker
+
+No PHP or Node.js on your machine needed, only [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+git clone https://github.com/YriySt/the_bloom_game_presentation.git
+cd the_bloom_game_presentation
+
+docker compose build
+docker compose run --rm app composer install
+docker compose run --rm app cp .env.example .env
+docker compose run --rm app php artisan key:generate
+docker compose run --rm app touch database/database.sqlite
+docker compose run --rm app php artisan migrate --seed      # tables + demo content
+ln -s ../storage/app/public public/storage                  # makes uploaded images public
+
+docker compose run --rm node npm ci
+docker compose run --rm node npm run build
+
+docker compose run --rm app php artisan admin:create       # your admin account
+docker compose up                                           # site + Vite hot reload
+```
+
+Open http://localhost:8000 for the site and http://localhost:8000/admin for the admin panel.
+`docker compose up` also starts Vite, so changes in `resources/` show up without a rebuild.
+
+Useful commands:
+
+```bash
+docker compose run --rm app php artisan test                # tests
+docker compose run --rm app vendor/bin/pint                 # code style
+docker compose run --rm app php artisan migrate:fresh --seed  # reset the database to the demo content
+```
+
+## Getting started without Docker
 
 Requirements: PHP 8.3+ with `gd`, `intl`, `pdo_sqlite`, `fileinfo` and `zip` extensions, Composer, and Node.js 22+.
 
 ```bash
-git clone https://github.com/YriySt/my_brother_game_presentation.git
-cd my_brother_game_presentation
-
 composer install
 cp .env.example .env
 php artisan key:generate
 
 touch database/database.sqlite
 php artisan migrate --seed      # tables + demo content
-php artisan storage:link        # makes uploaded screenshots public
+php artisan storage:link        # makes uploaded images public
 
 npm install
 npm run build
@@ -79,9 +120,9 @@ For front-end work, run `npm run dev` next to `php artisan serve` to get hot rel
 
 | Variable | Purpose |
 |---|---|
-| `GAME_STORE_URL` | Store page (e.g. Steam). Shows the "Wishlist" buttons. |
-| `GAME_DISCORD_URL` | Community link. Shows the "Join the Discord" button. |
 | `DB_CONNECTION=mysql` + `DB_*` | Use MySQL instead of SQLite. |
+
+Store and community links are edited in the admin panel (Links), not in `.env`.
 
 ## Tests
 
@@ -89,25 +130,33 @@ For front-end work, run `npm run dev` next to `php artisan serve` to get hot rel
 php artisan test
 ```
 
-60 tests cover locale routing and fallbacks, escaping, security headers, sign-in and lockout,
-every admin action, upload validation (including SVG), file cleanup, ordering, YouTube link parsing and the `admin:create` command.
+88 tests cover locale routing and fallbacks, escaping (including Markdown in news), security headers, sign-in and lockout,
+every admin action, drafts and scheduled posts, link validation, upload validation (including SVG), file cleanup,
+ordering, YouTube link parsing and the `admin:create` command.
 
 ## Project map
 
 ```
 app/
   Console/Commands/CreateAdmin.php    admin:create
-  Http/Controllers/LandingController  public page
-  Http/Controllers/Admin/             login, texts, features, media, screenshots
+  Http/Controllers/LandingController  main page
+  Http/Controllers/NewsController     news list and post pages
+  Http/Controllers/Admin/             login, texts, features, game info, media, screenshots, news, FAQ, links
   Http/Middleware/SetLocale.php       /{locale} prefix → app locale + URL defaults
   Http/Requests/Admin/                validation for every admin form
+  Models/                             Game, Feature, Screenshot, Post (news), Faq
   Models/Concerns/                    HasTranslations, HasPosition
   Support/Locales.php, YouTube.php
-config/site.php                       languages, links, upload limits
+  View/Composers/SiteComposer.php     menu, links and language URLs shared by every public page
+config/site.php                       languages, platforms, link list, upload and news limits
 lang/{en,ru}/site.php                 interface strings
-resources/views/landing.blade.php     the page
+resources/views/layouts/site.blade.php  header, mobile menu, meta tags
+resources/views/landing.blade.php     the main page
+resources/views/news/                 news list and post
+resources/views/partials/             footer, news card, language switcher
 resources/views/admin/                admin panel
-database/seeders/DemoContentSeeder    demo texts + generated screenshots
+database/seeders/DemoContentSeeder    demo texts, FAQ, news + generated images
+compose.yaml, docker/php/Dockerfile   local development in Docker
 tests/                                Feature and Unit tests
 ```
 
