@@ -11,20 +11,31 @@
 </head>
 <body class="min-h-full font-sans text-zinc-900 antialiased">
     @auth
+        @php
+            // Menu item => route patterns that keep it highlighted.
+            $menu = [
+                ['admin.content.edit', 'Texts', ['admin.content.*', 'admin.features.*']],
+                ['admin.details.edit', 'Game info', ['admin.details.*']],
+                ['admin.media.edit', 'Gallery & trailer', ['admin.media.*', 'admin.screenshots.*']],
+                ['admin.posts.index', 'News', ['admin.posts.*']],
+                ['admin.faqs.index', 'FAQ', ['admin.faqs.*']],
+                ['admin.links.edit', 'Links', ['admin.links.*']],
+            ];
+        @endphp
         <header class="border-b border-zinc-200 bg-white">
-            <div class="mx-auto flex h-14 max-w-5xl items-center gap-8 px-5">
+            <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3 lg:h-14 lg:flex-nowrap lg:py-0">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-baseline gap-2">
                     <span class="font-serif text-xl font-semibold">{{ config('app.name') }}</span>
                     <span class="text-[0.65rem] font-bold tracking-widest text-zinc-400 uppercase">admin</span>
                 </a>
 
-                <nav class="flex gap-1 text-sm font-medium">
-                    @foreach (['admin.content.edit' => 'Texts', 'admin.media.edit' => 'Gallery & trailer'] as $route => $label)
-                        @php($active = request()->routeIs(str_replace('.edit', '.*', $route)) || ($route === 'admin.content.edit' && request()->routeIs('admin.features.*')))
+                <nav class="order-last -mx-3 flex w-full gap-1 overflow-x-auto text-sm font-medium lg:order-none lg:mx-0 lg:w-auto">
+                    @foreach ($menu as [$route, $label, $patterns])
+                        @php $active = request()->routeIs(...$patterns); @endphp
                         <a href="{{ route($route) }}"
                            @if ($active) aria-current="page" @endif
                            @class([
-                               'rounded-md px-3 py-1.5 transition',
+                               'shrink-0 rounded-md px-3 py-1.5 whitespace-nowrap transition',
                                'bg-zinc-100 text-zinc-900' => $active,
                                'text-zinc-500 hover:text-zinc-900' => ! $active,
                            ])>{{ $label }}</a>
@@ -32,11 +43,11 @@
                 </nav>
 
                 <div class="ml-auto flex items-center gap-5 text-sm">
-                    <a href="{{ route('home') }}" target="_blank" rel="noopener" class="text-zinc-500 hover:text-zinc-900">View site ↗</a>
-                    <span class="hidden text-zinc-400 sm:inline">{{ auth()->user()->email }}</span>
+                    <a href="{{ route('home') }}" target="_blank" rel="noopener" class="whitespace-nowrap text-zinc-500 hover:text-zinc-900">View site ↗</a>
+                    <span class="hidden text-zinc-400 xl:inline">{{ auth()->user()->email }}</span>
                     <form method="POST" action="{{ route('admin.logout') }}">
                         @csrf
-                        <button class="text-zinc-500 hover:text-zinc-900">Log out</button>
+                        <button class="whitespace-nowrap text-zinc-500 hover:text-zinc-900">Log out</button>
                     </form>
                 </div>
             </div>

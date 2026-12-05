@@ -1,0 +1,32 @@
+# Local development without PHP or Node on the host machine.
+#
+#   docker compose up          site on http://localhost:8000 + Vite hot reload
+#   docker compose run --rm app php artisan test
+#
+# See README.md → "Getting started with Docker".
+
+services:
+    app:
+        build: docker/php
+        image: the-bloom-php
+        working_dir: /var/www/html
+        volumes:
+            - .:/var/www/html
+        ports:
+            - "${APP_PORT:-8000}:8000"
+        environment:
+            PHP_CLI_SERVER_WORKERS: 4
+        command: php artisan serve --host=0.0.0.0 --port=8000
+
+    node:
+        image: node:22-alpine
+        working_dir: /var/www/html
+        volumes:
+            - .:/var/www/html
+        ports:
+            - "${VITE_PORT:-5173}:5173"
+        environment:
+            # The browser runs on the host, so hot reload must point at localhost, not the container.
+            VITE_DEV_SERVER_HOST: 0.0.0.0
+            VITE_HMR_HOST: localhost
+        command: npm run dev

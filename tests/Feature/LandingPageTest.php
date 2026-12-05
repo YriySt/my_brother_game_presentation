@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Faq;
 use App\Models\Feature;
 use App\Models\Game;
 use App\Models\Screenshot;
@@ -63,7 +64,59 @@ class LandingPageTest extends TestCase
             ->assertDontSee('id="about"', false)
             ->assertDontSee('id="features"', false)
             ->assertDontSee('id="trailer"', false)
-            ->assertDontSee('id="gallery"', false);
+            ->assertDontSee('id="gallery"', false)
+            ->assertDontSee('id="news"', false)
+            ->assertDontSee('id="requirements"', false)
+            ->assertDontSee('id="faq"', false)
+            ->assertDontSee('id="community"', false);
+    }
+
+    public function test_game_details_requirements_and_faq_are_rendered(): void
+    {
+        $game = Game::factory()->create([
+            'genre' => ['en' => 'Adventure', 'ru' => 'Приключение'],
+            'release_info' => ['en' => 'Coming 2027'],
+            'platforms' => ['linux', 'windows', 'unknown'],
+            'requirements_minimum' => ['en' => "OS: Windows 10\nMemory: 8 GB\nInternet connection required"],
+        ]);
+        Faq::factory()->for($game)->create(['question' => ['en' => 'Will there be a demo?', 'ru' => 'Будет ли демо?']]);
+
+        $this->get('/ru')
+            ->assertOk()
+            ->assertSee('Приключение')
+            ->assertSee('Coming 2027')
+            ->assertSeeInOrder(['Windows', 'Linux'])
+            ->assertSee('id="requirements"', false)
+            ->assertSeeInOrder(['OS', 'Windows 10', 'Memory', '8 GB', 'Internet connection required'])
+            ->assertSee('id="faq"', false)
+            ->assertSee('Будет ли демо?');
+    }
+
+    public function test_store_and_community_links_are_rendered(): void
+    {
+        Game::factory()->create(['links' => [
+            'steam' => 'https://store.steampowered.com/app/1',
+            'discord' => 'https://discord.gg/bloom',
+            'press_email' => 'press@bloom.test',
+        ]]);
+
+        $this->get('/en')
+            ->assertOk()
+            ->assertSee('href="https://store.steampowered.com/app/1"', false)
+            ->assertSee('Wishlist on Steam')
+            ->assertSee('href="https://discord.gg/bloom"', false)
+            ->assertSee('mailto:press@bloom.test', false);
+    }
+
+    public function test_menu_lists_only_sections_with_content(): void
+    {
+        Game::factory()->create(['description' => ['en' => 'About text.']]);
+
+        $response = $this->get('/en')->assertOk();
+
+        $response->assertSee('href="'.url('/en').'#about"', false);
+        $response->assertDontSee('href="'.url('/en').'#faq"', false);
+        $response->assertDontSee('href="'.url('/en/news').'"', false);
     }
 
     public function test_features_trailer_and_gallery_are_rendered(): void

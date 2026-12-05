@@ -49,6 +49,64 @@
         @apply font-serif text-5xl leading-none font-semibold tracking-tight text-balance md:text-6xl;
     }
 
+    .footer-heading {
+        @apply text-xs font-bold tracking-widest text-mist uppercase;
+    }
+
+    /* News articles (Markdown → HTML). */
+    .prose-bloom {
+        @apply text-lg leading-relaxed text-bone/85;
+
+        & > * + * {
+            @apply mt-6;
+        }
+
+        & h2 {
+            @apply mt-14 font-serif text-4xl leading-tight font-semibold text-bone;
+        }
+
+        & h3 {
+            @apply mt-10 font-serif text-2xl font-semibold text-bone;
+        }
+
+        & a {
+            @apply text-petal-300 underline decoration-petal-300/40 underline-offset-4 transition hover:text-petal-400 hover:decoration-petal-400;
+        }
+
+        & strong {
+            @apply font-semibold text-bone;
+        }
+
+        & ul,
+        & ol {
+            @apply space-y-2 pl-6;
+        }
+
+        & ul {
+            @apply list-disc marker:text-petal-400;
+        }
+
+        & ol {
+            @apply list-decimal marker:text-mist;
+        }
+
+        & blockquote {
+            @apply border-l-2 border-petal-400 pl-6 font-serif text-2xl text-bone italic;
+        }
+
+        & hr {
+            @apply my-12 border-white/10;
+        }
+
+        & code {
+            @apply rounded bg-night-700 px-1.5 py-0.5 text-base;
+        }
+
+        & img {
+            @apply rounded-2xl;
+        }
+    }
+
     .bloom-glow {
         background:
             radial-gradient(40% 50% at 18% 35%, rgb(229 101 142 / 0.35), transparent 70%),

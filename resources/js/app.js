@@ -7,6 +7,32 @@ if (header) {
     window.addEventListener('scroll', update, { passive: true });
 }
 
+// Mobile menu: a toggle button opens the panel under the header; a link click or Esc closes it.
+const menuToggle = document.querySelector('[data-menu-toggle]');
+const menu = document.querySelector('[data-menu]');
+
+if (menuToggle && menu) {
+    const setOpen = (open) => {
+        menu.hidden = !open;
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? menuToggle.dataset.labelClose : menuToggle.dataset.labelOpen);
+        header?.toggleAttribute('data-menu-open', open);
+    };
+
+    menuToggle.addEventListener('click', () => setOpen(menu.hidden));
+    menu.addEventListener('click', (event) => {
+        if (event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !menu.hidden) {
+            setOpen(false);
+            menuToggle.focus();
+        }
+    });
+    // The panel is for small screens only: close it when the window grows to the desktop layout.
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => event.matches && setOpen(false));
+}
+
 // Click-to-load trailer: the YouTube player (and its cookies) loads only after the visitor presses play.
 document.querySelectorAll('[data-trailer]').forEach((button) => {
     button.addEventListener('click', () => {
